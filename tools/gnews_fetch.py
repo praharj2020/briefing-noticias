@@ -14,6 +14,9 @@ PREF = ["folha.uol.com.br", "estadao.com.br", "oglobo.globo.com", "valor.globo.c
 FROM = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
 FROM2 = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
 FROM30 = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+F1_OK = ["formula1.com", "autosport.com", "motorsport.com", "the-race.com", "racefans.net", "skysports.com",
+         "bbc.com", "bbc.co.uk", "corrieredellosport.it", "formulapassion.it", "auto-motor-und-sport.de",
+         "motorsport-total.com"]  # fontes de F1 aprovadas (EN/IT/DE)
 BLOCK = ["instagram.com", "facebook.com", "youtube.com", "cmjornal.pt", "cnnportugal.iol.pt", "theportugalnews.com", "lusa.pt"]
 
 QUERIES = [  # (rotulo, endpoint, parametros)
@@ -36,6 +39,9 @@ QUERIES = [  # (rotulo, endpoint, parametros)
     ("esportes", "top-headlines", {"category": "sports", "country": "br", "lang": "pt", "max": 10}),
     ("tempestades", "search", {"q": "tempestade OR ciclone OR furacão OR nevasca OR temporal OR \"storm\" OR hurricane OR flooding", "in": "title,description", "from": FROM2, "sortby": "publishedAt", "max": 10}),
     ("entretenimento_br", "top-headlines", {"category": "entertainment", "country": "br", "lang": "pt", "max": 10}),
+    ("f1_en", "search", {"q": '"Formula 1" OR F1 OR "Grand Prix"', "lang": "en", "from": FROM2, "sortby": "publishedAt", "max": 10}),
+    ("f1_it", "search", {"q": '"Formula 1" OR F1 OR "Gran Premio"', "lang": "it", "from": FROM2, "sortby": "publishedAt", "max": 10}),
+    ("f1_de", "search", {"q": '"Formel 1" OR F1', "lang": "de", "from": FROM2, "sortby": "publishedAt", "max": 10}),
     ("entretenimento_en", "top-headlines", {"category": "entertainment", "lang": "en", "max": 10}),
 ]
 
@@ -68,7 +74,8 @@ for label, ep, params in QUERIES:
         seen.add(u)
         itens.append({"titulo": a.get("title"), "descricao": a.get("description"), "url": u,
                       "publicado": a.get("publishedAt"), "fonte": (a.get("source") or {}).get("name"),
-                      "dominio": dom, "preferido": any(dom.endswith(d) for d in PREF)})
+                      "dominio": dom, "preferido": any(dom.endswith(d) for d in PREF),
+                      "f1_aprovado": any(dom == d or dom.endswith("." + d) for d in F1_OK)})
     res[label] = itens
     time.sleep(2)  # respeitar limites por segundo
 
